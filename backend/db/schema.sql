@@ -37,3 +37,12 @@ CREATE TABLE comparisons (
   result TEXT CHECK(result IN ('SAFE', 'RESTRICTED')),
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS share_codes (
+  id TEXT PRIMARY KEY,
+  owner_user_id TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  used INTEGER DEFAULT 0,
+  created_at INTEGER DEFAULT (strftime('%s','now')),
+  FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE CASCADE
+);
