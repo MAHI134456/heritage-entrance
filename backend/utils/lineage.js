@@ -14,3 +14,13 @@ export function hashName(name) {
 export function encryptName(name) {
   return CryptoJS.AES.encrypt(name, SECRET).toString();
 }
+
+export function decryptName(encrypted) {
+  try {
+    const bytes = CryptoJS.AES.decrypt(encrypted, SECRET);
+    const txt = bytes.toString(CryptoJS.enc.Utf8);
+    return txt || null;
+  } catch (err) {
+    return null;
+  }
+}

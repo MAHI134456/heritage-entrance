@@ -46,4 +46,4 @@ function compareLineages(lineageA, lineageB, maxGeneration = 7) {
   return { status: "SAFE" };
 }
 
-module.exports = compareLineages;
+export default compareLineages;

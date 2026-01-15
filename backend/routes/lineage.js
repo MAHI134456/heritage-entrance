@@ -2,6 +2,7 @@ import express from "express";
 import db from "../db/index.js";
 import auth from "../middleware/auth.js";
 import { hashName, encryptName } from "../utils/lineage.js";
+import { decryptName } from "../utils/lineage.js";
 import { v4 as uuidv4 } from "uuid";
 
 const router = express.Router();
@@ -51,3 +52,25 @@ router.post("/", auth, (req, res) => {
 });
 
 export default router;
+
+/**
+ * Get current user's decrypted lineage
+ */
+router.get("/", auth, (req, res) => {
+  const userId = req.userId;
+
+  db.all(
+    `SELECT generation_index AS generation, ancestor_name_encrypted FROM lineages WHERE user_id = ? ORDER BY generation_index`,
+    [userId],
+    (err, rows) => {
+      if (err) return res.status(500).json({ error: err.message });
+
+      const lineage = rows.map((r) => ({
+        generation: r.generation,
+        name: decryptName(r.ancestor_name_encrypted),
+      }));
+
+      res.json({ lineage });
+    }
+  );
+});

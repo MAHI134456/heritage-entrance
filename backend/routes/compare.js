@@ -1,9 +1,10 @@
-const express = require("express");
+import express from "express";
+import db from "../db/index.js";
+import auth from "../middleware/auth.js";
+import compareLineages from "../services/compareLineage.js";
+import crypto from "crypto";
+
 const router = express.Router();
-const db = require("../db");
-const auth = require("../middleware/auth");
-const compareLineages = require("../services/compareLineage");
-const crypto = require("crypto");
 
 function hashName(name) {
   return crypto
@@ -20,9 +21,9 @@ router.post("/", auth, (req, res) => {
     return res.status(400).json({ error: "Invalid lineage data" });
   }
 
-  // Fetch current user's lineage
+  // Fetch current user's lineage from the `lineages` table
   db.all(
-    `SELECT generation, name_hash FROM lineage WHERE user_id = ?`,
+    `SELECT generation_index AS generation, ancestor_name_hash AS name_hash FROM lineages WHERE user_id = ? ORDER BY generation_index`,
     [userId],
     (err, rows) => {
       if (err) return res.status(500).json({ error: err.message });
@@ -39,4 +40,4 @@ router.post("/", auth, (req, res) => {
   );
 });
 
-module.exports = router;
+export default router;

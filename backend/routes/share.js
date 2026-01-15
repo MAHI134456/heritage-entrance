@@ -1,8 +1,9 @@
-const express = require("express");
+import express from "express";
+import crypto from "crypto";
+import db from "../db/index.js";
+import auth from "../middleware/auth.js";
+
 const router = express.Router();
-const crypto = require("crypto");
-const db = require("../db");
-const auth = require("../middleware/auth");
 
 function generateCode() {
   return crypto.randomBytes(3).toString("hex").toUpperCase();
@@ -14,8 +15,7 @@ router.post("/generate", auth, (req, res) => {
   const expiresAt = Math.floor(Date.now() / 1000) + 600; // 10 minutes
 
   db.run(
-    `INSERT INTO share_codes (id, owner_user_id, expires_at)
-     VALUES (?, ?, ?)`,
+    `INSERT INTO share_codes (code, owner_user_id, expires_at) VALUES (?, ?, ?)`,
     [code, userId, expiresAt],
     (err) => {
       if (err) return res.status(500).json({ error: err.message });
@@ -24,4 +24,4 @@ router.post("/generate", auth, (req, res) => {
   );
 });
 
-module.exports = router;
+export default router;
